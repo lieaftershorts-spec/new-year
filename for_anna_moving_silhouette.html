@@ -1,0 +1,2555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>For Anna — I Love You</title>
+    <style>
+        /* Reset & Fullscreen Velvety Canvas Setup */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #03040d;
+            font-family: Georgia, "Times New Roman", serif;
+            -webkit-font-smoothing: antialiased;
+            user-select: none;
+            -webkit-user-select: none;
+            color: #fff6e0;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            touch-action: none;
+            position: fixed;
+            inset: 0;
+            z-index: 1;
+        }
+
+        /* Subtle ambient vignette for cinematic depth */
+        .vignette {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            background: radial-gradient(circle at 50% 48%, transparent 40%, rgba(2, 2, 8, 0.62) 100%);
+            z-index: 2;
+        }
+
+
+        .coupon-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 30;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 22px;
+            background: rgba(3, 4, 13, 0.58);
+            backdrop-filter: blur(7px);
+            -webkit-backdrop-filter: blur(7px);
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: opacity 0.35s ease, visibility 0.35s ease;
+        }
+        .coupon-overlay.visible {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+        }
+        .coupon-card {
+            width: min(430px, 100%);
+            padding: 30px 25px 25px;
+            text-align: center;
+            border: 1px solid rgba(255, 220, 155, 0.55);
+            border-radius: 22px;
+            background: linear-gradient(145deg, rgba(38, 27, 43, 0.97), rgba(10, 11, 27, 0.98));
+            box-shadow: 0 0 45px rgba(255, 190, 105, 0.18), 0 18px 60px rgba(0,0,0,0.4);
+            transform: translateY(12px) scale(0.96);
+            transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .coupon-overlay.visible .coupon-card { transform: translateY(0) scale(1); }
+        .coupon-kicker {
+            color: #f3cc8a;
+            font: 11px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+        }
+        .coupon-title {
+            margin: 12px 0 9px;
+            color: #fff0ce;
+            font: italic 34px/1.15 Georgia, serif;
+            text-shadow: 0 0 20px rgba(255, 202, 120, 0.25);
+        }
+        .coupon-description {
+            color: rgba(255, 244, 220, 0.82);
+            font: 15px/1.6 Georgia, serif;
+        }
+        .coupon-close {
+            margin-top: 22px;
+            padding: 11px 24px;
+            border: 1px solid rgba(255, 218, 155, 0.55);
+            border-radius: 999px;
+            color: #fff2d8;
+            background: rgba(255, 208, 135, 0.12);
+            font: 13px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            letter-spacing: 0.08em;
+            cursor: pointer;
+        }
+
+        /* =====================================================================
+           ACT 1: Romantic Intro Overlay (For Anna)
+           ===================================================================== */
+        .intro-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 20;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 24px;
+            background: radial-gradient(circle at 50% 45%, rgba(28, 18, 28, 0.35) 0%, rgba(5, 5, 16, 0.72) 70%, rgba(2, 2, 8, 0.9) 100%);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            transition: opacity 1.15s cubic-bezier(0.22, 1, 0.36, 1), visibility 1.15s ease, transform 1.15s cubic-bezier(0.22, 1, 0.36, 1);
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .intro-overlay.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transform: scale(1.04);
+        }
+
+        .intro-card {
+            max-width: 680px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            animation: floatIn 1.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
+        @keyframes floatIn {
+            from {
+                opacity: 0;
+                transform: translateY(22px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .eyebrow {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: clamp(11px, 2vw, 13px);
+            font-weight: 400;
+            letter-spacing: 0.34em;
+            text-transform: uppercase;
+            color: rgba(255, 224, 170, 0.78);
+            text-shadow: 0 0 18px rgba(255, 195, 110, 0.32);
+        }
+
+        .intro-title {
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: clamp(46px, 9.5vw, 88px);
+            font-weight: 400;
+            font-style: italic;
+            letter-spacing: 0.04em;
+            line-height: 1.08;
+            background: linear-gradient(115deg, #f5d08a 0%, #fff6dc 32%, #f0b89c 55%, #ffe6a8 78%, #fff9eb 100%);
+            background-size: 240% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            filter: drop-shadow(0 0 28px rgba(255, 200, 115, 0.36));
+            animation: shimmerGold 6s linear infinite;
+            margin: 4px 0;
+        }
+
+        @keyframes shimmerGold {
+            0% { background-position: 0% center; }
+            100% { background-position: 240% center; }
+        }
+
+        .intro-divider {
+            width: 84px;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255, 214, 130, 0.75), transparent);
+            margin: -2px 0 4px;
+        }
+
+        .intro-subtitle {
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: clamp(16px, 2.8vw, 21px);
+            font-style: italic;
+            font-weight: 400;
+            line-height: 1.55;
+            color: rgba(255, 238, 212, 0.86);
+            max-width: 520px;
+            text-shadow: 0 2px 14px rgba(0, 0, 0, 0.65);
+        }
+
+        .surprise-btn {
+            margin-top: 18px;
+            display: inline-flex;
+            align-items: center;
+            gap: 11px;
+            padding: 15px 34px;
+            border-radius: 9999px;
+            border: 1px solid rgba(255, 218, 130, 0.48);
+            background: rgba(20, 15, 16, 0.52);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            color: #ffefc8;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 14px;
+            font-weight: 500;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            cursor: pointer;
+            box-shadow:
+                0 8px 30px rgba(0, 0, 0, 0.55),
+                0 0 26px rgba(255, 195, 95, 0.18),
+                inset 0 1px 0 rgba(255, 240, 200, 0.28);
+            transition: all 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+            outline: none;
+        }
+
+        .surprise-btn:hover {
+            border-color: rgba(255, 232, 165, 0.88);
+            background: rgba(38, 28, 22, 0.72);
+            color: #fffaf0;
+            transform: translateY(-2px) scale(1.02);
+            box-shadow:
+                0 12px 36px rgba(0, 0, 0, 0.65),
+                0 0 38px rgba(255, 205, 110, 0.38),
+                inset 0 1px 0 rgba(255, 246, 218, 0.42);
+        }
+
+        .surprise-btn:active {
+            transform: translateY(0) scale(0.98);
+        }
+
+        .surprise-btn svg {
+            width: 17px;
+            height: 17px;
+            fill: rgba(255, 198, 130, 0.92);
+            filter: drop-shadow(0 0 8px rgba(255, 185, 110, 0.55));
+            transition: transform 0.35s ease;
+        }
+
+        .surprise-btn:hover svg {
+            transform: scale(1.18);
+        }
+
+        /* =====================================================================
+           ACT 2: Interactive Romantic Keepsake Page (Between Intro & Tree)
+           ===================================================================== */
+        .interactive-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 18;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 20px;
+            background: radial-gradient(circle at 50% 45%, rgba(34, 19, 32, 0.34) 0%, rgba(5, 5, 16, 0.72) 72%, rgba(2, 2, 8, 0.88) 100%);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            transition: opacity 1.0s cubic-bezier(0.22, 1, 0.36, 1), visibility 1.0s ease, transform 1.0s cubic-bezier(0.22, 1, 0.36, 1);
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transform: scale(0.97);
+        }
+
+        .interactive-overlay.visible {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+            transform: scale(1);
+        }
+
+        .interactive-card {
+            max-width: 760px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .interactive-title {
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: clamp(28px, 5.5vw, 48px);
+            font-weight: 400;
+            font-style: italic;
+            letter-spacing: 0.03em;
+            background: linear-gradient(115deg, #f5d08a 0%, #fff6dc 40%, #f2b4a0 72%, #ffe8b3 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            filter: drop-shadow(0 0 22px rgba(255, 196, 115, 0.3));
+        }
+
+        .interactive-hint {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: clamp(12px, 2vw, 14px);
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: rgba(255, 228, 185, 0.72);
+            margin-top: -8px;
+        }
+
+        .keepsake-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px;
+            width: 100%;
+            max-width: 680px;
+            margin: 6px 0;
+        }
+
+        @media (max-width: 640px) {
+            .keepsake-grid {
+                grid-template-columns: 1fr;
+                max-width: 340px;
+                gap: 12px;
+            }
+        }
+
+        .keepsake-btn {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 18px 16px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 214, 140, 0.32);
+            background: rgba(18, 13, 18, 0.56);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            color: #ffefd2;
+            cursor: pointer;
+            box-shadow:
+                0 8px 26px rgba(0, 0, 0, 0.48),
+                0 0 25px rgba(255, 185, 75, 0.32),
+                inset 0 1px 0 rgba(255, 240, 200, 0.22);
+            transition: all 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+            outline: none;
+        }
+
+        .keepsake-btn:hover {
+            transform: translateY(-4px) scale(1.02);
+            border-color: rgba(255, 226, 160, 0.72);
+            background: rgba(34, 22, 26, 0.72);
+            box-shadow:
+                0 12px 30px rgba(0, 0, 0, 0.58),
+                0 0 28px rgba(255, 195, 115, 0.28),
+                inset 0 1px 0 rgba(255, 245, 215, 0.36);
+        }
+
+        .keepsake-btn.opened {
+            border-color: rgba(244, 178, 158, 0.75);
+            background: rgba(42, 22, 28, 0.68);
+            box-shadow:
+                0 10px 28px rgba(0, 0, 0, 0.52),
+                0 0 26px rgba(242, 158, 148, 0.28),
+                inset 0 1px 0 rgba(255, 228, 215, 0.35);
+        }
+
+        .keepsake-heart-icon {
+            width: 28px;
+            height: 28px;
+            fill: rgba(255, 198, 142, 0.9);
+            filter: drop-shadow(0 0 10px rgba(255, 178, 122, 0.55));
+            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), fill 0.35s ease;
+        }
+
+        .keepsake-btn.opened .keepsake-heart-icon {
+            fill: #f6a8b8;
+            transform: scale(1.18);
+            filter: drop-shadow(0 0 14px rgba(246, 168, 184, 0.72));
+        }
+
+        .keepsake-label {
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 16px;
+            font-style: italic;
+            color: #fff3dc;
+        }
+
+        .keepsake-status {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 10px;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: rgba(255, 218, 165, 0.62);
+        }
+
+        .note-display {
+            min-height: 74px;
+            width: 100%;
+            max-width: 580px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px 24px;
+            border-radius: 18px;
+            border: 1px solid rgba(255, 218, 152, 0.24);
+            background: rgba(16, 11, 18, 0.45);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: clamp(16px, 2.5vw, 20px);
+            font-style: italic;
+            line-height: 1.55;
+            color: rgba(255, 240, 215, 0.94);
+            text-shadow: 0 0 16px rgba(255, 195, 120, 0.25);
+            transition: all 0.4s ease;
+        }
+
+        .grow-tree-btn {
+            margin-top: 8px;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 13px 30px;
+            border-radius: 9999px;
+            border: 1px solid rgba(255, 220, 140, 0.5);
+            background: rgba(24, 17, 16, 0.58);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            color: #ffefc8;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 13px;
+            font-weight: 500;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            cursor: pointer;
+            box-shadow:
+                0 8px 28px rgba(0, 0, 0, 0.55),
+                0 0 24px rgba(255, 195, 100, 0.2),
+                inset 0 1px 0 rgba(255, 242, 205, 0.28);
+            transition: all 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+            outline: none;
+        }
+
+        .grow-tree-btn:hover {
+            border-color: rgba(255, 234, 170, 0.9);
+            background: rgba(42, 28, 22, 0.78);
+            color: #fffaf0;
+            transform: translateY(-2px) scale(1.03);
+            box-shadow:
+                0 12px 34px rgba(0, 0, 0, 0.65),
+                0 0 36px rgba(255, 205, 115, 0.38);
+        }
+
+        /* =====================================================================
+           ACT 4: Interactive Pre-Fireworks Slide ("Start Fireworks")
+           ===================================================================== */
+        .prefireworks-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 19;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 24px;
+            background: radial-gradient(circle at 50% 46%, rgba(36, 20, 30, 0.38) 0%, rgba(5, 5, 16, 0.76) 72%, rgba(2, 2, 8, 0.9) 100%);
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+            transition: opacity 1.0s cubic-bezier(0.22, 1, 0.36, 1), visibility 1.0s ease, transform 1.0s cubic-bezier(0.22, 1, 0.36, 1);
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transform: scale(0.97);
+        }
+
+        .prefireworks-overlay.visible {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+            transform: scale(1);
+        }
+
+        .wish-chip-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            max-width: 560px;
+            margin: 6px 0 4px;
+        }
+
+        .wish-chip {
+            padding: 8px 16px;
+            border-radius: 9999px;
+            border: 1px solid rgba(255, 214, 140, 0.32);
+            background: rgba(20, 14, 20, 0.56);
+            color: rgba(255, 236, 204, 0.88);
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 14px;
+            font-style: italic;
+            cursor: pointer;
+            transition: all 0.28s ease;
+        }
+
+        .wish-chip:hover,
+        .wish-chip.active {
+            border-color: rgba(255, 224, 155, 0.85);
+            background: rgba(46, 26, 28, 0.76);
+            color: #fffaf0;
+            box-shadow: 0 0 20px rgba(255, 195, 115, 0.32);
+            transform: translateY(-1px);
+        }
+
+        /* =====================================================================
+           ACT 3: Subtle "Skip to Fireworks" button & Tree Caption
+           ===================================================================== */
+        .skip-btn {
+            position: fixed;
+            top: max(20px, env(safe-area-inset-top, 20px));
+            right: max(20px, env(safe-area-inset-right, 20px));
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 13px 23px;
+            border-radius: 9999px;
+            border: 1px solid rgba(255, 224, 145, 0.82);
+            background: linear-gradient(135deg, rgba(91, 56, 22, 0.88), rgba(35, 24, 22, 0.9));
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            color: #fff2cc;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 13px;
+            font-weight: 650;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            cursor: pointer;
+            z-index: 15;
+            transition: all 0.28s ease;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .skip-btn.visible {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+        }
+
+        .skip-btn:hover {
+            border-color: rgba(255, 224, 140, 0.65);
+            background: rgba(28, 22, 18, 0.72);
+            color: #fff6dc;
+        }
+
+        .bouquet-caption {
+            position: fixed;
+            bottom: max(30px, env(safe-area-inset-bottom, 30px));
+            left: 50%;
+            transform: translateX(-50%);
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: clamp(14px, 2.4vw, 18px);
+            font-style: italic;
+            letter-spacing: 0.08em;
+            color: rgba(255, 234, 194, 0.82);
+            text-align: center;
+            text-shadow: 0 0 18px rgba(255, 195, 105, 0.4);
+            pointer-events: none;
+            z-index: 12;
+            opacity: 0;
+            transition: opacity 0.9s ease;
+            white-space: nowrap;
+        }
+
+        .bouquet-caption.visible {
+            opacity: 1;
+        }
+
+        .tree-click-hint {
+            position: fixed;
+            left: 50%;
+            bottom: max(62px, calc(env(safe-area-inset-bottom, 30px) + 42px));
+            transform: translateX(-50%);
+            z-index: 13;
+            color: #ffe6a8;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.22em;
+            text-transform: uppercase;
+            text-shadow: 0 0 8px rgba(255, 190, 70, 0.95), 0 1px 5px rgba(0, 0, 0, 0.95);
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: opacity 0.7s ease, visibility 0.7s ease;
+            animation: clickHintPulse 2.2s ease-in-out infinite;
+            white-space: nowrap;
+        }
+
+        .tree-click-hint.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        @keyframes clickHintPulse {
+            0%, 100% { text-shadow: 0 0 7px rgba(255, 190, 70, 0.75), 0 1px 5px rgba(0, 0, 0, 0.95); }
+            50% { text-shadow: 0 0 15px rgba(255, 215, 120, 1), 0 1px 5px rgba(0, 0, 0, 0.95); }
+        }
+
+        /* =====================================================================
+           ACT 3: Subtle Glassmorphic Replay Button
+           ===================================================================== */
+        .replay-btn {
+            position: fixed;
+            bottom: max(24px, env(safe-area-inset-bottom, 24px));
+            left: 50%;
+            transform: translateX(-50%);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 22px;
+            border-radius: 9999px;
+            border: 1px solid rgba(255, 215, 110, 0.32);
+            background: rgba(14, 12, 8, 0.55);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            color: rgba(255, 232, 165, 0.92);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 13px;
+            font-weight: 500;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            cursor: pointer;
+            box-shadow:
+                0 4px 20px rgba(0, 0, 0, 0.6),
+                0 0 18px rgba(255, 195, 65, 0.12),
+                inset 0 1px 0 rgba(255, 235, 175, 0.18);
+            transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+            z-index: 14;
+            outline: none;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .replay-btn.visible {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+        }
+
+        .replay-btn:hover {
+            border-color: rgba(255, 224, 130, 0.68);
+            background: rgba(28, 22, 12, 0.72);
+            color: #fff6dc;
+            box-shadow:
+                0 6px 24px rgba(0, 0, 0, 0.7),
+                0 0 26px rgba(255, 200, 70, 0.28),
+                inset 0 1px 0 rgba(255, 240, 190, 0.32);
+            transform: translateX(-50%) translateY(-2px);
+        }
+
+        .replay-btn:active {
+            transform: translateX(-50%) translateY(0) scale(0.97);
+        }
+
+        .replay-btn svg {
+            width: 14px;
+            height: 14px;
+            stroke: currentColor;
+            transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .replay-btn:hover svg {
+            transform: rotate(-180deg);
+        }
+    </style>
+</head>
+<body>
+    <canvas id="canvas"></canvas>
+    <div class="vignette"></div>
+
+    <!-- ACT 1: Romantic Intro Screen -->
+    <div id="introOverlay" class="intro-overlay" role="dialog" aria-label="Romantic Surprise for Anna">
+        <div class="intro-card">
+            <div class="eyebrow">A quiet moment under the stars</div>
+            <h1 class="intro-title">For Anna</h1>
+            <div class="intro-divider"></div>
+            <p class="intro-subtitle">I gathered a thousand sparks just to tell you one thing...</p>
+            <button id="openSurpriseBtn" class="surprise-btn" aria-label="Open Your Surprise">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                </svg>
+                <span>Open Your Surprise</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- ACT 2: Interactive Romantic Keepsake Page -->
+    <div id="interactiveOverlay" class="interactive-overlay" role="dialog" aria-label="Little Notes for Anna">
+        <div class="interactive-card">
+            <div class="eyebrow">Before the sky lights up</div>
+            <h2 class="interactive-title">A Few Little Hearts for Anna</h2>
+            <p class="interactive-hint">Tap each glowing heart &mdash; or tap anywhere for sparkles</p>
+
+            <div class="keepsake-grid">
+                <button class="keepsake-btn" data-note="Every ordinary day turns golden the moment I hear your laugh or see your smile, Anna." aria-label="Why I smile">
+                    <svg class="keepsake-heart-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                    </svg>
+                    <span class="keepsake-label">Why I smile</span>
+                    <span class="keepsake-status">Tap to open</span>
+                </button>
+
+                <button class="keepsake-btn" data-note="My favorite place in the entire universe isn&rsquo;t on a map &mdash; it&rsquo;s right beside you." aria-label="My favorite place">
+                    <svg class="keepsake-heart-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                    </svg>
+                    <span class="keepsake-label">My favorite place</span>
+                    <span class="keepsake-status">Tap to open</span>
+                </button>
+
+                <button class="keepsake-btn" data-note="My wish for us is a lifetime of quiet starry nights, warm hugs, and endless &ldquo;I love you&rdquo;s." aria-label="My wish for us">
+                    <svg class="keepsake-heart-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                    </svg>
+                    <span class="keepsake-label">My wish for us</span>
+                    <span class="keepsake-status">Tap to open</span>
+                </button>
+            </div>
+
+            <div id="noteDisplay" class="note-display">
+                &ldquo;Tap a heart above to unlock a little note written just for you.&rdquo;
+            </div>
+
+            <button id="growTreeBtn" class="grow-tree-btn" aria-label="Grow Our Tree">
+                <span>Grow Our Tree</span>
+                <span>&rarr;</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- ACT 3: Skip Button & Tree Caption -->
+    <button id="skipBtn" class="skip-btn" aria-label="Proceed to the next page">
+        <span>Proceed</span>
+        <span>&rsaquo;</span>
+    </button>
+    <div id="bouquetCaption" class="bouquet-caption">A tree grown from a thousand &ldquo;I love you&rdquo;s for you, Anna</div>
+    <div id="treeClickHint" class="tree-click-hint">Click anywhere ♥</div>
+
+
+    <div id="couponOverlay" class="coupon-overlay" role="dialog" aria-modal="true" aria-label="Your butterfly coupon">
+        <div class="coupon-card">
+            <div class="coupon-kicker">A little gift for Anna</div>
+            <h2 id="couponTitle" class="coupon-title">100 I love yous</h2>
+            <p id="couponDescription" class="coupon-description">Redeem whenever you need a reminder of how loved you are. ♥</p>
+            <button id="couponClose" class="coupon-close" type="button">Keep exploring ♥</button>
+        </div>
+    </div>
+
+    <!-- ACT 4: Interactive Pre-Fireworks Slide -->
+    <div id="preFireworksOverlay" class="prefireworks-overlay" role="dialog" aria-label="Ready for Fireworks">
+        <div class="intro-card">
+            <div class="eyebrow">One last wish before the sky blooms</div>
+            <h2 class="interactive-title">Make a Wish, Anna</h2>
+            <p class="intro-subtitle">Tap a wish below or touch anywhere in the sky to scatter golden sparks&hellip; then light up the night with me.</p>
+            <div class="wish-chip-row">
+                <button class="wish-chip" data-wish="More late-night talks &amp; laughter">Late-night talks</button>
+                <button class="wish-chip" data-wish="Adventures hand in hand everywhere">Adventures together</button>
+                <button class="wish-chip" data-wish="Falling for you even more in 2027">Even more love</button>
+            </div>
+            <button id="startFireworksBtn" class="surprise-btn" aria-label="Start Fireworks">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8L12 2z"/>
+                </svg>
+                <span>Start Fireworks</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- ACT 5: Replay Button -->
+    <button id="replayBtn" class="replay-btn" aria-label="Replay Experience">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+            <path d="M3 3v5h5"></path>
+        </svg>
+        <span>Replay</span>
+    </button>
+
+    <script>
+        (function () {
+            "use strict";
+
+            // =========================================================================
+            // DOM Elements & Canvas Setup
+            // =========================================================================
+            const canvas = document.getElementById("canvas");
+            const ctx = canvas.getContext("2d", { alpha: false });
+            const introOverlay = document.getElementById("introOverlay");
+            const openSurpriseBtn = document.getElementById("openSurpriseBtn");
+            const interactiveOverlay = document.getElementById("interactiveOverlay");
+            const keepsakeBtns = document.querySelectorAll(".keepsake-btn");
+            const noteDisplay = document.getElementById("noteDisplay");
+            const growTreeBtn = document.getElementById("growTreeBtn");
+            const skipBtn = document.getElementById("skipBtn");
+            const bouquetCaption = document.getElementById("bouquetCaption");
+            const treeClickHint = document.getElementById("treeClickHint");
+            const couponOverlay = document.getElementById("couponOverlay");
+            const couponTitle = document.getElementById("couponTitle");
+            const couponDescription = document.getElementById("couponDescription");
+            const couponClose = document.getElementById("couponClose");
+            const preFireworksOverlay = document.getElementById("preFireworksOverlay");
+            const wishChips = document.querySelectorAll(".wish-chip");
+            const startFireworksBtn = document.getElementById("startFireworksBtn");
+            const replayBtn = document.getElementById("replayBtn");
+
+            let width = window.innerWidth;
+            let height = window.innerHeight;
+            let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            // Global state
+            // appAct: 1 = Intro, 2 = Keepsake Hearts, 3 = 3D Tree of I Love Yous,
+            //         4 = Pre-Fireworks Wish Slide, 5 = Fireworks Finale
+            let appAct = 1;
+            let totalTime = 0;
+            let actTime = 0;
+            let lastFrameTime = performance.now();
+
+            // Fireworks / Finale State
+            let stage = 0;
+            let stageTime = 0;
+            let rockets = [];
+            let sparks = [];
+            let flashes = [];
+            let morphParticles = [];
+            let launchQueue = [];
+            let bgFireworkTimer = 0;
+            let burstTriggered = false;
+
+            // Morph text sequence: 我爱你 -> I LOVE YOU -> Happy New Year -> 2027 starts with you
+            const TEXT_SEQUENCE = [
+                { text: "我爱你", hold: 4.0 },
+                { text: "I LOVE YOU", hold: 4.0 },
+                { text: "Happy New Year", hold: 4.0 },
+                { text: "2027 starts with you", hold: Infinity }
+            ];
+            let textSeqIndex = 0;
+            let textTargetsList = [];
+
+            // Background atmosphere
+            let stars = [];
+            let shootingStars = [];
+            let nextShootingStar = 2.5;
+            let dustMotes = [];
+            let floatingLoveBursts = [];
+
+            // 3D Tree State
+            let treeNodes = [];
+            let treeBranches = [];
+            let treeFallingPetals = [];
+            let treeFireflies = [];
+            let treeButterflies = [];
+            const butterflyCoupons = [
+                { title: "100 I love yous", description: "A hundred little reminders that you are loved, whenever you need them. ♥" },
+                { title: "50 extra hugs", description: "A coupon for 50 warm, comforting hugs to brighten your day. ♥" },
+                { title: "10 lovely compliments", description: "Ten compliments, all genuine, and all saved just for you. ✨" },
+                { title: "One handwritten letter", description: "A little letter made with care, just for you to keep. 💌" },
+                { title: "Your favourite treat", description: "One favourite treat, chosen by you. No special occasion needed. 🍓" },
+                { title: "Unlimited reminders", description: "Unlimited reminders that you matter and that I appreciate you. ♥" }
+            ];
+            let activeCouponIndex = -1;
+
+            function resize() {
+                width = window.innerWidth;
+                height = window.innerHeight;
+                dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+                canvas.width = Math.floor(width * dpr);
+                canvas.height = Math.floor(height * dpr);
+                canvas.style.width = width + "px";
+                canvas.style.height = height + "px";
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+                if (morphParticles.length > 0) {
+                    const heartTargets = generateHeartTargets(morphParticles.length);
+                    textTargetsList = TEXT_SEQUENCE.map(item =>
+                        generateTextTargets(item.text, morphParticles.length)
+                    );
+                    for (let i = 0; i < morphParticles.length; i++) {
+                        morphParticles[i].heartTarget = heartTargets[i];
+                        morphParticles[i].textTarget = textTargetsList[textSeqIndex][i];
+                    }
+                }
+            }
+
+            window.addEventListener("resize", resize);
+
+            // =========================================================================
+            // Color Palette & Math Utilities
+            // =========================================================================
+            const GOLDEN_PALETTE = [
+                { h: 46, s: 100, l: 74 },
+                { h: 42, s: 98,  l: 64 },
+                { h: 38, s: 94,  l: 60 },
+                { h: 49, s: 100, l: 83 },
+                { h: 44, s: 90,  l: 70 },
+                { h: 24, s: 82,  l: 76 },
+                { h: 14, s: 72,  l: 78 },
+                { h: 40, s: 85,  l: 92 }
+            ];
+
+            const ROMANTIC_COLORS = [
+                "#ffe6a8", "#ffd485", "#f7b6a4", "#f5a6bc",
+                "#fff3d6", "#e8a898", "#f9c6d3", "#ffdfa0"
+            ];
+
+            function rand(min, max) {
+                return min + Math.random() * (max - min);
+            }
+
+            function randInt(min, max) {
+                return Math.floor(rand(min, max + 1));
+            }
+
+            function pickGoldColor(whiteChance = 0.16) {
+                const r = Math.random();
+                if (r < whiteChance) {
+                    return { h: rand(38, 50), s: rand(28, 60), l: rand(91, 98) };
+                }
+                if (r < whiteChance + 0.18) {
+                    return { h: rand(12, 28), s: rand(68, 86), l: rand(73, 84) };
+                }
+                const c = GOLDEN_PALETTE[randInt(0, 4)];
+                return {
+                    h: c.h + rand(-3, 3),
+                    s: Math.min(100, c.s + rand(-4, 4)),
+                    l: Math.min(98, Math.max(50, c.l + rand(-5, 5)))
+                };
+            }
+
+            function hsla(h, s, l, a) {
+                return `hsla(${h.toFixed(1)}, ${s.toFixed(1)}%, ${l.toFixed(1)}%, ${Math.max(0, Math.min(1, a)).toFixed(3)})`;
+            }
+
+            function clamp(val, min, max) {
+                return Math.max(min, Math.min(max, val));
+            }
+
+            function getHeartbeatScale(time) {
+                const cycle = (time * 0.92) % 1;
+                let beat = 0;
+                if (cycle < 0.14) {
+                    beat = Math.sin((cycle / 0.14) * Math.PI) * 0.042;
+                } else if (cycle > 0.22 && cycle < 0.38) {
+                    beat = Math.sin(((cycle - 0.22) / 0.16) * Math.PI) * 0.026;
+                }
+                return 1 + beat + 0.008 * Math.sin(time * 1.4);
+            }
+
+            // =========================================================================
+            // Background Stars, Shooting Stars & Floating Dust Motes
+            // =========================================================================
+            function initStars() {
+                stars = [];
+                const count = clamp(Math.floor((width * height) / 11500), 55, 140);
+                for (let i = 0; i < count; i++) {
+                    const isWarm = Math.random() < 0.55;
+                    stars.push({
+                        x: Math.random() * width,
+                        y: Math.random() * height * 0.86,
+                        r: rand(0.4, 1.45),
+                        baseAlpha: rand(0.14, 0.48),
+                        phase: Math.random() * Math.PI * 2,
+                        speed: rand(0.5, 1.8),
+                        color: isWarm ? "255, 236, 205" : "215, 228, 255"
+                    });
+                }
+            }
+
+            function initDustMotes() {
+                dustMotes = [];
+                const count = width < 640 ? 28 : 48;
+                for (let i = 0; i < count; i++) {
+                    dustMotes.push({
+                        x: Math.random() * width,
+                        y: Math.random() * height,
+                        r: rand(0.8, 2.2),
+                        vy: rand(-10, -24),
+                        driftAmp: rand(8, 22),
+                        driftFreq: rand(0.35, 0.9),
+                        phase: Math.random() * Math.PI * 2,
+                        twinkleSpeed: rand(1.2, 2.8),
+                        color: Math.random() < 0.35
+                            ? { h: rand(14, 28), s: rand(65, 85), l: rand(76, 86) }
+                            : { h: rand(42, 50), s: rand(88, 100), l: rand(76, 88) }
+                    });
+                }
+            }
+
+            function spawnShootingStar() {
+                const startX = rand(width * 0.08, width * 0.72);
+                const startY = rand(height * 0.04, height * 0.32);
+                const angle = rand(0.28, 0.52);
+                const speed = rand(420, 640);
+                shootingStars.push({
+                    x: startX,
+                    y: startY,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    life: 0,
+                    maxLife: rand(0.75, 1.25),
+                    len: rand(75, 130)
+                });
+            }
+
+            function updateAndDrawShootingStars(dt) {
+                nextShootingStar -= dt;
+                if (nextShootingStar <= 0) {
+                    spawnShootingStar();
+                    nextShootingStar = rand(5.5, 10.5);
+                }
+
+                for (let i = shootingStars.length - 1; i >= 0; i--) {
+                    const s = shootingStars[i];
+                    s.life += dt;
+                    if (s.life >= s.maxLife) {
+                        shootingStars.splice(i, 1);
+                        continue;
+                    }
+                    s.x += s.vx * dt;
+                    s.y += s.vy * dt;
+
+                    const p = s.life / s.maxLife;
+                    const alpha = Math.sin(p * Math.PI) * 0.65;
+                    const speed = Math.hypot(s.vx, s.vy) || 1;
+                    const tailX = s.x - (s.vx / speed) * s.len;
+                    const tailY = s.y - (s.vy / speed) * s.len;
+
+                    const grad = ctx.createLinearGradient(tailX, tailY, s.x, s.y);
+                    grad.addColorStop(0, "rgba(255, 228, 195, 0)");
+                    grad.addColorStop(0.7, `rgba(255, 228, 185, ${(alpha * 0.45).toFixed(3)})`);
+                    grad.addColorStop(1, `rgba(255, 248, 232, ${alpha.toFixed(3)})`);
+
+                    ctx.strokeStyle = grad;
+                    ctx.lineWidth = 1.4;
+                    ctx.lineCap = "round";
+                    ctx.beginPath();
+                    ctx.moveTo(tailX, tailY);
+                    ctx.lineTo(s.x, s.y);
+                    ctx.stroke();
+                }
+            }
+
+            function updateAndDrawDustMotes(dt, time, alphaScale) {
+                if (alphaScale <= 0.01) return;
+                for (let i = 0; i < dustMotes.length; i++) {
+                    const m = dustMotes[i];
+                    m.y += m.vy * dt;
+                    if (m.y < -15) {
+                        m.y = height + 15;
+                        m.x = Math.random() * width;
+                    }
+                    const drawX = m.x + Math.sin(time * m.driftFreq + m.phase) * m.driftAmp;
+                    const twinkle = 0.45 + 0.55 * Math.sin(time * m.twinkleSpeed + m.phase);
+                    const a = twinkle * 0.52 * alphaScale;
+
+                    ctx.fillStyle = hsla(m.color.h, m.color.s, m.color.l, a * 0.28);
+                    ctx.beginPath();
+                    ctx.arc(drawX, m.y, m.r * 3.4, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = hsla(m.color.h, Math.max(25, m.color.s - 18), Math.min(98, m.color.l + 14), a);
+                    ctx.beginPath();
+                    ctx.arc(drawX, m.y, m.r * 0.9, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+
+            function drawAmbientAura(cx, cy, radius, alpha, isRose = false) {
+                const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius);
+                if (isRose) {
+                    g.addColorStop(0, `rgba(255, 198, 130, ${(alpha * 0.16).toFixed(3)})`);
+                    g.addColorStop(0.45, `rgba(225, 130, 120, ${(alpha * 0.08).toFixed(3)})`);
+                    g.addColorStop(1, "rgba(0, 0, 0, 0)");
+                } else {
+                    g.addColorStop(0, `rgba(255, 212, 125, ${(alpha * 0.14).toFixed(3)})`);
+                    g.addColorStop(0.5, `rgba(235, 165, 95, ${(alpha * 0.06).toFixed(3)})`);
+                    g.addColorStop(1, "rgba(0, 0, 0, 0)");
+                }
+                ctx.fillStyle = g;
+                ctx.beginPath();
+                ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            function drawBackground(time, fadeAlpha) {
+                ctx.globalCompositeOperation = "source-over";
+                const skyGrad = ctx.createLinearGradient(0, 0, 0, height);
+                skyGrad.addColorStop(0, `rgba(3, 4, 13, ${fadeAlpha})`);
+                skyGrad.addColorStop(0.58, `rgba(8, 7, 20, ${fadeAlpha})`);
+                skyGrad.addColorStop(0.86, `rgba(20, 13, 24, ${fadeAlpha})`);
+                skyGrad.addColorStop(1, `rgba(28, 17, 20, ${fadeAlpha})`);
+                ctx.fillStyle = skyGrad;
+                ctx.fillRect(0, 0, width, height);
+
+                for (let i = 0; i < stars.length; i++) {
+                    const s = stars[i];
+                    const twinkle = 0.6 + 0.4 * Math.sin(time * s.speed + s.phase);
+                    ctx.fillStyle = `rgba(${s.color}, ${(s.baseAlpha * twinkle).toFixed(3)})`;
+                    ctx.beginPath();
+                    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+
+            // =========================================================================
+            // Interactive Floating "I love you" & Sparkle Bursts
+            // =========================================================================
+            function spawnLoveBurst(x, y, label = "I love you") {
+                const count = 16;
+                for (let i = 0; i < count; i++) {
+                    const angle = (Math.PI * 2 * i) / count + rand(-0.25, 0.25);
+                    const speed = rand(38, 125);
+                    sparks.push(new Spark(x, y, Math.cos(angle) * speed, Math.sin(angle) * speed - 20, pickGoldColor(0.25), {
+                        size: rand(1.2, 2.4),
+                        life: rand(0.6, 1.15),
+                        gravity: 75,
+                        drag: 0.94,
+                        trailLen: 6
+                    }));
+                }
+                floatingLoveBursts.push({
+                    x,
+                    y,
+                    vy: -42,
+                    text: label,
+                    life: 0,
+                    maxLife: 1.5,
+                    color: ROMANTIC_COLORS[randInt(0, ROMANTIC_COLORS.length - 1)]
+                });
+            }
+
+            function updateAndDrawLoveBursts(dt) {
+                for (let i = floatingLoveBursts.length - 1; i >= 0; i--) {
+                    const b = floatingLoveBursts[i];
+                    b.life += dt;
+                    if (b.life >= b.maxLife) {
+                        floatingLoveBursts.splice(i, 1);
+                        continue;
+                    }
+                    b.y += b.vy * dt;
+                    const p = b.life / b.maxLife;
+                    const alpha = Math.sin(p * Math.PI);
+
+                    ctx.save();
+                    ctx.globalCompositeOperation = "source-over";
+                    ctx.font = `italic ${Math.round(14 + p * 4)}px Georgia, "Times New Roman", serif`;
+                    ctx.textAlign = "center";
+                    ctx.textBaseline = "middle";
+                    ctx.fillStyle = b.color;
+                    ctx.globalAlpha = clamp(alpha, 0, 1);
+                    ctx.shadowColor = "rgba(255, 195, 120, 0.65)";
+                    ctx.shadowBlur = 12;
+                    ctx.fillText(b.text, b.x, b.y);
+                    ctx.restore();
+                }
+            }
+
+            // =========================================================================
+            // ACT 3: Staged 3D "Tree of I Love Yous"
+            // =========================================================================
+            function initTree() {
+                treeNodes = [];
+                treeBranches = [];
+                treeFallingPetals = [];
+                treeFireflies = [];
+                treeButterflies = butterflyCoupons.map((coupon, i) => ({
+                    couponIndex: i,
+                    x: 0.5 + Math.cos((i / butterflyCoupons.length) * Math.PI * 2) * 0.31,
+                    y: 0.43 + Math.sin((i / butterflyCoupons.length) * Math.PI * 2) * 0.24,
+                    phase: i * 1.7,
+                    speed: 0.55 + i * 0.045,
+                    wingPhase: i * 0.8,
+                    claimed: false,
+                    screenX: 0,
+                    screenY: 0
+                }));
+
+                // Build more curving branches radiating upward & outward for a taller, fuller tree
+                const branchCount = 14;
+                for (let i = 0; i < branchCount; i++) {
+                    const angle = (i / branchCount) * Math.PI * 2 + rand(-0.18, 0.18);
+                    const spread = rand(110, 185);
+                    const endY = -rand(235, 360);
+                    treeBranches.push({
+                        x0: 0,
+                        y0: -rand(145, 195),
+                        z0: 0,
+                        cx: Math.cos(angle) * spread * 0.45,
+                        cy: -rand(210, 275),
+                        cz: Math.sin(angle) * spread * 0.45,
+                        x1: Math.cos(angle) * spread,
+                        y1: endY,
+                        z1: Math.sin(angle) * spread,
+                        startDelay: 0.6 + (i / branchCount) * 0.9
+                    });
+                }
+
+                // Populate a much denser, more packed 3D canopy of "I love you" blossoms & mini hearts
+                const totalNodes = 440;
+                for (let i = 0; i < totalNodes; i++) {
+                    const u = Math.random();
+                    const v = Math.random();
+                    const theta = u * 2 * Math.PI;
+                    const phi = Math.acos(2 * v - 1);
+                    const r = rand(20, 205);
+                    const x = r * Math.sin(phi) * Math.cos(theta) * 1.22;
+                    const z = r * Math.sin(phi) * Math.sin(theta) * 1.22;
+                    const y = -295 + r * Math.cos(phi) * 0.88;
+
+                    treeNodes.push({
+                        x, y, z,
+                        label: Math.random() < 0.24 ? "♥" : "I love you",
+                        color: ROMANTIC_COLORS[randInt(0, ROMANTIC_COLORS.length - 1)],
+                        baseSize: rand(7.4, 11.4),
+                        bloomDelay: 1.0 + (i / totalNodes) * 2.8,
+                        phase: Math.random() * Math.PI * 2
+                    });
+                }
+            }
+
+            function updateAndDrawTree(dt, time, localTime) {
+                const cx = width * 0.5;
+                const baseY = height * 0.88;
+                const scale = clamp(Math.min(width / 510, height / 520), 0.8, 1.55);
+                const rotY = time * 0.42;
+                const cosR = Math.cos(rotY);
+                const sinR = Math.sin(rotY);
+                const fov = 560;
+
+                function project(x, y, z) {
+                    const rx = x * cosR - z * sinR;
+                    const rz = x * sinR + z * cosR;
+                    const p = fov / (fov + rz + 260);
+                    return {
+                        px: cx + rx * p * scale,
+                        py: baseY + y * p * scale,
+                        p,
+                        rz
+                    };
+                }
+
+                // Soft glowing aura behind canopy
+                drawAmbientAura(cx, baseY - 260 * scale, 235 * scale, 0.85, true);
+
+                // 1. Trunk grows smoothly from ground up (0s -> 1.1s)
+                const trunkGrow = clamp(localTime / 1.1, 0, 1);
+                const trunkEase = 1 - Math.pow(1 - trunkGrow, 3);
+                const trunkTopY = -185 * trunkEase;
+
+                ctx.save();
+                ctx.globalCompositeOperation = "source-over";
+                const trunkBase = project(0, 0, 0);
+                const trunkTop = project(0, trunkTopY, 0);
+                const trunkGrad = ctx.createLinearGradient(trunkBase.px, trunkBase.py, trunkTop.px, trunkTop.py);
+                trunkGrad.addColorStop(0, "#4a2c26");
+                trunkGrad.addColorStop(0.55, "#8b5e4c");
+                trunkGrad.addColorStop(1, "#e2b285");
+
+                ctx.strokeStyle = trunkGrad;
+                ctx.lineCap = "round";
+                ctx.lineWidth = Math.max(2, 16 * scale);
+                ctx.beginPath();
+                ctx.moveTo(trunkBase.px, trunkBase.py);
+                ctx.quadraticCurveTo(
+                    cx + Math.sin(time * 0.6) * 6 * scale,
+                    (trunkBase.py + trunkTop.py) * 0.5,
+                    trunkTop.px,
+                    trunkTop.py
+                );
+                ctx.stroke();
+
+                // 2. Branches unfurl outward (0.7s -> 2.4s)
+                for (let i = 0; i < treeBranches.length; i++) {
+                    const b = treeBranches[i];
+                    const bp = clamp((localTime - b.startDelay) / 1.1, 0, 1);
+                    if (bp <= 0) continue;
+                    const be = 1 - Math.pow(1 - bp, 3);
+                    const p0 = project(b.x0, b.y0, b.z0);
+                    const pc = project(b.cx, b.cy, b.cz);
+                    const p1 = project(
+                        b.x0 + (b.x1 - b.x0) * be,
+                        b.y0 + (b.y1 - b.y0) * be,
+                        b.z0 + (b.z1 - b.z0) * be
+                    );
+                    ctx.strokeStyle = "rgba(220, 174, 132, 0.72)";
+                    ctx.lineWidth = Math.max(1, 3.2 * p1.p * scale);
+                    ctx.beginPath();
+                    ctx.moveTo(p0.px, p0.py);
+                    ctx.quadraticCurveTo(pc.px, pc.py, p1.px, p1.py);
+                    ctx.stroke();
+                }
+
+                // 3. Depth-sorted "I love you" blossoms bloom sequentially
+                const projected = [];
+                for (let i = 0; i < treeNodes.length; i++) {
+                    const n = treeNodes[i];
+                    const np = clamp((localTime - n.bloomDelay) / 0.85, 0, 1);
+                    if (np <= 0) continue;
+                    const proj = project(n.x, n.y, n.z);
+                    projected.push({ n, np, proj });
+                }
+                projected.sort((a, b) => b.proj.rz - a.proj.rz);
+
+                for (let i = 0; i < projected.length; i++) {
+                    const { n, np, proj } = projected[i];
+                    const bloomScale = 1 - Math.pow(1 - np, 3);
+                    const twinkle = 0.72 + 0.28 * Math.sin(time * 2.2 + n.phase);
+                    const alpha = clamp(bloomScale * proj.p * 1.15 * twinkle, 0, 0.96);
+                    const fontSize = Math.max(6, n.baseSize * proj.p * scale * (0.45 + 0.55 * bloomScale));
+
+                    ctx.font = `italic ${fontSize.toFixed(1)}px Georgia, "Times New Roman", serif`;
+                    ctx.textAlign = "center";
+                    ctx.textBaseline = "middle";
+                    ctx.fillStyle = n.color;
+                    ctx.globalAlpha = alpha;
+                    ctx.shadowColor = n.color;
+                    ctx.shadowBlur = 8;
+                    ctx.fillText(n.label, proj.px, proj.py);
+                }
+                ctx.restore();
+
+
+                // 4. Tiny glowing butterflies carrying surprise coupons.
+                for (let i = 0; i < treeButterflies.length; i++) {
+                    const b = treeButterflies[i];
+                    const driftX = Math.sin(time * b.speed + b.phase) * 24;
+                    const driftY = Math.cos(time * (b.speed * 0.82) + b.phase) * 17;
+                    const bx = width * b.x + driftX;
+                    const by = height * b.y + driftY;
+                    b.screenX = bx;
+                    b.screenY = by;
+
+                    const flap = 0.38 + Math.abs(Math.sin(time * 5.2 + b.wingPhase)) * 0.62;
+                    const wingW = (b.claimed ? 7 : 9) * scale;
+                    const wingH = (b.claimed ? 5 : 7) * scale;
+                    const gold = b.claimed ? "rgba(190, 170, 145, 0.72)" : "rgba(255, 211, 139, 0.94)";
+
+                    ctx.save();
+                    ctx.translate(bx, by);
+                    ctx.rotate(Math.sin(time * 0.8 + b.phase) * 0.18);
+                    ctx.globalCompositeOperation = "screen";
+                    ctx.shadowColor = b.claimed ? "rgba(220,190,150,0.35)" : "rgba(255,205,120,0.8)";
+                    ctx.shadowBlur = b.claimed ? 5 : 13;
+                    ctx.fillStyle = gold;
+
+                    ctx.beginPath();
+                    ctx.ellipse(-wingW * 0.55, -wingH * 0.28, wingW * flap, wingH, -0.35, 0, Math.PI * 2);
+                    ctx.ellipse(wingW * 0.55, -wingH * 0.28, wingW * flap, wingH, 0.35, 0, Math.PI * 2);
+                    ctx.ellipse(-wingW * 0.42, wingH * 0.55, wingW * 0.72, wingH * 0.72, 0.35, 0, Math.PI * 2);
+                    ctx.ellipse(wingW * 0.42, wingH * 0.55, wingW * 0.72, wingH * 0.72, -0.35, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.globalCompositeOperation = "source-over";
+                    ctx.strokeStyle = "rgba(255, 239, 202, 0.9)";
+                    ctx.lineWidth = 1.15 * scale;
+                    ctx.beginPath();
+                    ctx.moveTo(0, -wingH * 0.8);
+                    ctx.lineTo(0, wingH * 1.15);
+                    ctx.moveTo(-1 * scale, -wingH * 0.7);
+                    ctx.quadraticCurveTo(-5 * scale, -wingH * 1.7, -5 * scale, -wingH * 1.8);
+                    ctx.moveTo(1 * scale, -wingH * 0.7);
+                    ctx.quadraticCurveTo(5 * scale, -wingH * 1.7, 5 * scale, -wingH * 1.8);
+                    ctx.stroke();
+
+                    ctx.restore();
+                }
+
+                // 4. Falling petal-hearts
+                if (localTime > 2.2 && Math.random() < 0.28 && treeFallingPetals.length < 28) {
+                    treeFallingPetals.push({
+                        x: cx + rand(-140, 140) * scale,
+                        y: baseY - rand(195, 345) * scale,
+                        vy: rand(22, 46),
+                        swayAmp: rand(12, 26),
+                        phase: Math.random() * Math.PI * 2,
+                        life: 0,
+                        maxLife: rand(3.5, 5.5),
+                        color: ROMANTIC_COLORS[randInt(0, ROMANTIC_COLORS.length - 1)]
+                    });
+                }
+
+                for (let i = treeFallingPetals.length - 1; i >= 0; i--) {
+                    const p = treeFallingPetals[i];
+                    p.life += dt;
+                    if (p.life >= p.maxLife) {
+                        treeFallingPetals.splice(i, 1);
+                        continue;
+                    }
+                    p.y += p.vy * dt;
+                    const px = p.x + Math.sin(time * 1.6 + p.phase) * p.swayAmp;
+                    const alpha = Math.sin((p.life / p.maxLife) * Math.PI) * 0.82;
+                    ctx.save();
+                    ctx.globalCompositeOperation = "source-over";
+                    ctx.globalAlpha = alpha;
+                    ctx.fillStyle = p.color;
+                    ctx.font = `${Math.round(10 * scale)}px Georgia, serif`;
+                    ctx.textAlign = "center";
+                    ctx.fillText("♥", px, p.y);
+                    ctx.restore();
+                }
+
+                // 5. Playful orbiting fireflies
+                for (let i = 0; i < treeFireflies.length; i++) {
+                    const f = treeFireflies[i];
+                    f.angle += f.speed * dt;
+                    const fx = Math.cos(f.angle) * f.radius;
+                    const fz = Math.sin(f.angle) * f.radius;
+                    const fy = f.y + Math.sin(time * 2.1 + f.phase) * 14;
+                    const proj = project(fx, fy, fz);
+                    const pulse = 0.4 + 0.6 * Math.sin(time * 3.4 + f.phase);
+
+                    ctx.fillStyle = hsla(46, 100, 82, pulse * 0.25);
+                    ctx.beginPath();
+                    ctx.arc(proj.px, proj.py, f.size * 3.6 * proj.p, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = hsla(48, 100, 94, pulse * 0.9);
+                    ctx.beginPath();
+                    ctx.arc(proj.px, proj.py, f.size * proj.p, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+
+            // =========================================================================
+            // Foreground Silhouette: Couple Sitting on a Hillside Ridge
+            // =========================================================================
+            function computeSkyGlowIntensity() {
+                let glow = 0.22;
+                if (stage === 1) {
+                    const pulse = getHeartbeatScale(totalTime);
+                    glow = 0.45 + (pulse - 1) * 4.5;
+                } else if (stage === 2) {
+                    glow = 0.55;
+                } else if (stage === 3) {
+                    glow = 0.62;
+                }
+
+                for (let i = 0; i < flashes.length; i++) {
+                    const f = flashes[i];
+                    const p = 1 - f.age / f.maxLife;
+                    glow += f.alpha * p * 1.8;
+                }
+
+                if (sparks.length > 0) {
+                    glow += Math.min(0.32, sparks.length / 650);
+                }
+
+                return clamp(glow, 0.16, 1.0);
+            }
+
+            function drawCoupleSilhouette() {
+                const glow = computeSkyGlowIntensity();
+                ctx.save();
+                ctx.globalCompositeOperation = "source-over";
+
+                const scale = clamp(Math.min(width / 980, height / 680), 0.58, 1.18);
+                const ridgeBaseY = height - clamp(height * 0.045, 22, 48);
+                const cx = width * 0.5;
+                const ridgePeakY = ridgeBaseY - 22 * scale;
+
+                function traceRidgePath() {
+                    ctx.beginPath();
+                    ctx.moveTo(0, height);
+                    ctx.lineTo(0, ridgeBaseY + 28 * scale);
+                    ctx.bezierCurveTo(
+                        width * 0.24, ridgeBaseY + 2 * scale,
+                        width * 0.38, ridgePeakY,
+                        cx, ridgePeakY
+                    );
+                    ctx.bezierCurveTo(
+                        width * 0.62, ridgePeakY,
+                        width * 0.76, ridgeBaseY + 4 * scale,
+                        width, ridgeBaseY + 32 * scale
+                    );
+                    ctx.lineTo(width, height);
+                    ctx.closePath();
+                }
+
+                ctx.save();
+                traceRidgePath();
+                ctx.strokeStyle = `rgba(255, 200, 125, ${(glow * 0.24).toFixed(3)})`;
+                ctx.lineWidth = 2.0 * scale;
+                ctx.stroke();
+                ctx.restore();
+
+                const ridgeGrad = ctx.createLinearGradient(0, ridgePeakY - 10, 0, height);
+                ridgeGrad.addColorStop(0, "#0b0918");
+                ridgeGrad.addColorStop(0.45, "#06050f");
+                ridgeGrad.addColorStop(1, "#020207");
+                traceRidgePath();
+                ctx.fillStyle = ridgeGrad;
+                ctx.fill();
+
+                ctx.save();
+                ctx.translate(cx, ridgePeakY + 12 * scale);
+
+                // Gentle shared movement: a slow sway and subtle breathing.
+                const coupleSway = Math.sin(totalTime * 0.52) * 1.35;
+                const breathing = Math.sin(totalTime * 1.05) * 0.85;
+                const boyHeadNod = Math.sin(totalTime * 0.72 + 0.4) * 0.035;
+                const girlHeadNod = Math.sin(totalTime * 0.68 + 1.1) * 0.045;
+                ctx.translate(coupleSway, breathing);
+                ctx.rotate(Math.sin(totalTime * 0.43) * 0.012);
+                ctx.scale(scale, scale);
+
+                const breeze1 = Math.sin(totalTime * 1.35) * 3.0 + Math.sin(totalTime * 0.65) * 1.4;
+                const breeze2 = Math.sin(totalTime * 1.65 + 0.8) * 3.8;
+
+                function drawFiguresShape(mode) {
+                    const isFill = mode === "fill";
+                    const paint = () => (isFill ? ctx.fill() : ctx.stroke());
+
+                    // Boy
+                    ctx.save();
+                    ctx.translate(-21, -66);
+                    ctx.rotate(0.18 + boyHeadNod);
+                    ctx.beginPath();
+                    ctx.moveTo(-12.5, 14);
+                    ctx.bezierCurveTo(-14.5, 7, -15.0, -1, -14.0, -8);
+                    ctx.bezierCurveTo(-14.5, -13, -11.5, -17.5, -6.5, -19.0);
+                    ctx.bezierCurveTo(-1.5, -21.0, 5.5, -20.0, 10.0, -17.0);
+                    ctx.bezierCurveTo(13.5, -14.5, 15.0, -10.5, 14.0, -6.0);
+                    ctx.bezierCurveTo(14.5, 1, 13.5, 8, 10.5, 14.5);
+                    ctx.lineTo(-12.5, 14);
+                    ctx.closePath();
+                    paint();
+                    ctx.restore();
+
+                    ctx.beginPath();
+                    ctx.moveTo(-31, -50);
+                    ctx.bezierCurveTo(-34, -44, -45, -40, -54, -34);
+                    ctx.bezierCurveTo(-59, -30, -61, -24, -60, -16);
+                    ctx.bezierCurveTo(-63, -2, -66, 9, -71, 20);
+                    ctx.bezierCurveTo(-74, 25, -73, 29, -68, 30);
+                    ctx.bezierCurveTo(-63, 30, -60, 26, -58, 19);
+                    ctx.bezierCurveTo(-54, 7, -50, -5, -47, -14);
+                    ctx.bezierCurveTo(-46, 2, -45, 16, -44, 30);
+                    ctx.lineTo(4, 30);
+                    ctx.bezierCurveTo(6, 12, 8, -10, 10, -28);
+                    ctx.bezierCurveTo(4, -36, -9, -40, -17, -50);
+                    ctx.closePath();
+                    paint();
+
+                    // Girl
+                    ctx.beginPath();
+                    ctx.moveTo(-4, 30);
+                    ctx.bezierCurveTo(-4, 8, -1, -12, 6, -24);
+                    ctx.bezierCurveTo(11, -31, 20, -34, 29, -31);
+                    ctx.bezierCurveTo(38, -28, 44, -20, 46, -8);
+                    ctx.bezierCurveTo(49, 6, 52, 18, 54, 30);
+                    ctx.closePath();
+                    paint();
+
+                    ctx.save();
+                    ctx.translate(4, -50);
+                    ctx.rotate(-0.34 + girlHeadNod);
+                    ctx.beginPath();
+                    ctx.ellipse(0, 0, 13.5, 16.0, 0, 0, Math.PI * 2);
+                    paint();
+                    ctx.restore();
+
+                    ctx.beginPath();
+                    ctx.moveTo(-6, -60);
+                    ctx.bezierCurveTo(2, -69, 16, -66, 22, -53);
+                    ctx.bezierCurveTo(30, -38, 36 + breeze1 * 0.45, -18, 42 + breeze1, 4);
+                    ctx.bezierCurveTo(45 + breeze2, 16, 43 + breeze2, 24, 39 + breeze1 * 0.7, 30);
+                    ctx.lineTo(12 + breeze1 * 0.25, 30);
+                    ctx.bezierCurveTo(10, 12, 7, -8, 2, -26);
+                    ctx.bezierCurveTo(-2, -38, -6, -50, -6, -60);
+                    ctx.closePath();
+                    paint();
+
+                    // Boy's embracing arm
+                    ctx.beginPath();
+                    ctx.moveTo(-6, -34);
+                    ctx.bezierCurveTo(8, -33, 22, -30, 34 + breeze1 * 0.08, -24);
+                    ctx.bezierCurveTo(38 + breeze1 * 0.08, -22, 41 + breeze1 * 0.08, -19, 43 + breeze1 * 0.08, -15);
+                    ctx.quadraticCurveTo(45, -12, 44, -9);
+                    ctx.quadraticCurveTo(43, -7, 41, -7.5);
+                    ctx.quadraticCurveTo(39, -6, 37, -7);
+                    ctx.quadraticCurveTo(35, -8, 34, -10.5);
+                    ctx.bezierCurveTo(31, -13, 28, -15, 24, -16);
+                    ctx.bezierCurveTo(13, -18, 2, -20, -9, -22);
+                    ctx.closePath();
+                    paint();
+                }
+
+                ctx.save();
+                ctx.shadowColor = `rgba(255, 192, 118, ${(glow * 0.88).toFixed(3)})`;
+                ctx.shadowBlur = 11 + glow * 17;
+                ctx.strokeStyle = `rgba(255, 224, 170, ${(0.22 + glow * 0.48).toFixed(3)})`;
+                ctx.lineWidth = 2.4;
+                ctx.lineJoin = "round";
+                ctx.lineCap = "round";
+                drawFiguresShape("stroke");
+                ctx.restore();
+
+                ctx.fillStyle = "#06050e";
+                drawFiguresShape("fill");
+
+                ctx.restore();
+                ctx.restore();
+            }
+
+            // =========================================================================
+            // Morph Particle Class & Target Generators (Heart -> 我爱你 -> I LOVE YOU -> Happy New Year -> 2027 starts with you)
+            // =========================================================================
+            class MorphParticle {
+                constructor(heartTarget, textTarget) {
+                    this.heartTarget = heartTarget;
+                    this.textTarget = textTarget;
+                    this.x = rand(width * 0.1, width * 0.9);
+                    this.y = rand(height * 0.08, height * 0.8);
+                    this.vx = rand(-30, 30);
+                    this.vy = rand(-30, 30);
+                    this.color = pickGoldColor(0.18);
+                    this.baseSize = rand(1.7, 2.6);
+                    this.twinklePhase = Math.random() * Math.PI * 2;
+                    this.twinkleSpeed = rand(2.2, 5.2);
+                    this.breathPhase = Math.random() * Math.PI * 2;
+                    this.swirlDir = Math.random() < 0.5 ? 1 : -1;
+                    this.swirlRadius = rand(0.4, 1.3);
+                    this.springDelay = rand(0, 0.45);
+                    this.trail = [];
+                    this.morphStart = null;
+                    this.morphCtrl1 = null;
+                    this.morphCtrl2 = null;
+                    this.morphDelay = rand(0, 0.72);
+                    this.morphDuration = rand(2.3, 3.1);
+                    this.curlOffset = Math.random() * Math.PI * 2;
+                    this.curlFreq = rand(1.1, 2.2);
+                }
+
+                pushTrail(maxLen = 5) {
+                    this.trail.push({ x: this.x, y: this.y });
+                    if (this.trail.length > maxLen) this.trail.shift();
+                }
+
+                updateGatherHeart(dt, stageTime, totalTime) {
+                    const effective = Math.max(0, stageTime - this.springDelay * 0.8);
+                    if (effective <= 0) return;
+
+                    const breath = getHeartbeatScale(totalTime);
+                    const cx = width * 0.5;
+                    const cy = height * 0.46;
+
+                    const tx = cx + (this.heartTarget.x - cx) * breath + Math.sin(totalTime * 1.5 + this.breathPhase) * 1.6;
+                    const ty = cy + (this.heartTarget.y - cy) * breath + Math.cos(totalTime * 1.3 + this.breathPhase) * 1.6;
+
+                    const dx = tx - this.x;
+                    const dy = ty - this.y;
+                    const stiffness = stageTime < 2.2 ? 4.2 : 6.8;
+                    const damping = Math.pow(0.84, dt * 60);
+
+                    this.vx = (this.vx + dx * stiffness * dt * 2.2) * damping;
+                    this.vy = (this.vy + dy * stiffness * dt * 2.2) * damping;
+
+                    if (stageTime < 1.8) {
+                        const swirlStrength = (1 - stageTime / 1.8) * 32;
+                        const dist = Math.hypot(dx, dy) + 1;
+                        this.vx += (-dy / dist) * swirlStrength * dt * this.swirlDir;
+                        this.vy += (dx / dist) * swirlStrength * dt * this.swirlDir;
+                    }
+
+                    this.pushTrail(stageTime < 2.5 ? 6 : 3);
+                    this.x += this.vx * dt;
+                    this.y += this.vy * dt;
+                }
+
+                burstOutward(cx, cy) {
+                    this.morphStart = { x: this.x, y: this.y };
+                    const minDim = Math.min(width, height);
+                    const dx = this.x - cx;
+                    const dy = this.y - cy;
+                    const dist = Math.hypot(dx, dy) || 1;
+                    const radX = dx / dist;
+                    const radY = dy / dist;
+                    const tanX = -radY * this.swirlDir;
+                    const tanY = radX * this.swirlDir;
+
+                    const bloomDist = rand(minDim * 0.14, minDim * 0.30) * this.swirlRadius;
+                    const swirlDist = rand(minDim * 0.08, minDim * 0.22);
+                    this.morphCtrl1 = {
+                        x: this.x + radX * bloomDist + tanX * swirlDist,
+                        y: this.y + radY * bloomDist + tanY * swirlDist
+                    };
+
+                    const tx = this.textTarget.x;
+                    const ty = this.textTarget.y;
+                    const toTargetX = tx - this.x;
+                    const toTargetY = ty - this.y;
+                    const toTargetDist = Math.hypot(toTargetX, toTargetY) || 1;
+                    const perpX = (-toTargetY / toTargetDist) * this.swirlDir;
+                    const perpY = (toTargetX / toTargetDist) * this.swirlDir;
+                    const arcHeight = rand(minDim * 0.05, minDim * 0.18);
+
+                    this.morphCtrl2 = {
+                        x: tx - (toTargetX / toTargetDist) * (toTargetDist * 0.28) + perpX * arcHeight,
+                        y: ty - (toTargetY / toTargetDist) * (toTargetDist * 0.28) + perpY * arcHeight
+                    };
+
+                    const normX = clamp(tx / Math.max(1, width), 0, 1);
+                    this.morphDelay = normX * 0.48 + rand(0, 0.35);
+                    this.morphDuration = rand(2.1, 2.75);
+                }
+
+                updateSwirlToText(dt, stageTime, totalTime) {
+                    if (!this.morphStart) return;
+                    const localTime = stageTime - this.morphDelay;
+                    if (localTime <= 0) {
+                        const breathX = Math.sin(totalTime * 1.6 + this.breathPhase) * 2.2;
+                        const breathY = Math.cos(totalTime * 1.4 + this.breathPhase) * 2.2;
+                        this.x += (this.morphStart.x + breathX - this.x) * Math.min(1, dt * 6);
+                        this.y += (this.morphStart.y + breathY - this.y) * Math.min(1, dt * 6);
+                        this.pushTrail(5);
+                        return;
+                    }
+
+                    const rawT = clamp(localTime / this.morphDuration, 0, 1);
+                    const t = rawT < 0.5
+                        ? 16 * rawT * rawT * rawT * rawT * rawT
+                        : 1 - Math.pow(-2 * rawT + 2, 5) / 2;
+
+                    const u = 1 - t;
+                    const tt = t * t;
+                    const uu = u * u;
+                    const uuu = uu * u;
+                    const ttt = tt * t;
+
+                    const p0 = this.morphStart;
+                    const p1 = this.morphCtrl1;
+                    const p2 = this.morphCtrl2;
+                    const p3 = this.textTarget;
+
+                    let desiredX = uuu * p0.x + 3 * uu * t * p1.x + 3 * u * tt * p2.x + ttt * p3.x;
+                    let desiredY = uuu * p0.y + 3 * uu * t * p1.y + 3 * u * tt * p2.y + ttt * p3.y;
+
+                    const midFlight = Math.sin(rawT * Math.PI);
+                    const curlAmp = midFlight * 18 * this.swirlRadius;
+                    desiredX += Math.sin(totalTime * this.curlFreq + this.curlOffset) * curlAmp;
+                    desiredY += Math.cos(totalTime * (this.curlFreq * 0.85) + this.curlOffset) * curlAmp;
+
+                    const followStrength = 7.5 + t * 5.5;
+                    const damping = Math.pow(0.82, dt * 60);
+                    this.vx = (this.vx + (desiredX - this.x) * followStrength * dt * 2.4) * damping;
+                    this.vy = (this.vy + (desiredY - this.y) * followStrength * dt * 2.4) * damping;
+
+                    this.x += this.vx * dt;
+                    this.y += this.vy * dt;
+                    const trailLen = rawT < 0.85 ? 9 : rawT < 0.96 ? 4 : 1;
+                    this.pushTrail(trailLen);
+                }
+
+                updateHoldText(dt, totalTime) {
+                    const breathX = Math.sin(totalTime * 1.15 + this.breathPhase) * 1.1;
+                    const breathY = Math.cos(totalTime * 1.35 + this.breathPhase) * 1.1;
+                    const tx = this.textTarget.x + breathX;
+                    const ty = this.textTarget.y + breathY;
+
+                    // Carry over remaining velocity with strong smooth damping so there is zero jump
+                    const damping = Math.pow(0.76, dt * 60);
+                    this.vx = (this.vx + (tx - this.x) * 3.8 * dt * 2.0) * damping;
+                    this.vy = (this.vy + (ty - this.y) * 3.8 * dt * 2.0) * damping;
+                    this.x += this.vx * dt;
+                    this.y += this.vy * dt;
+
+                    // Gently shrink any leftover trail instead of clearing it in one frame
+                    if (this.trail.length > 0) this.trail.shift();
+                }
+
+                draw(totalTime, alphaMult = 1.0) {
+                    const twinkle = 0.58 + 0.42 * Math.sin(totalTime * this.twinkleSpeed + this.twinklePhase);
+                    const alpha = clamp((0.82 + 0.18 * Math.sin(totalTime * this.twinkleSpeed + this.twinklePhase)) * alphaMult, 0, 1);
+
+                    if (this.trail.length > 1) {
+                        const tail = this.trail[0];
+                        ctx.beginPath();
+                        ctx.moveTo(tail.x, tail.y);
+                        for (let i = 1; i < this.trail.length; i++) {
+                            ctx.lineTo(this.trail[i].x, this.trail[i].y);
+                        }
+                        ctx.lineTo(this.x, this.y);
+                        ctx.strokeStyle = hsla(this.color.h, this.color.s, this.color.l, alpha * 0.28);
+                        ctx.lineWidth = this.baseSize * 0.72;
+                        ctx.lineCap = "round";
+                        ctx.stroke();
+                    }
+
+                    // Soft golden halo for that dreamy, sparkly particle feel
+                    const glowR = this.baseSize * 2.0;
+                    ctx.fillStyle = hsla(this.color.h, this.color.s, this.color.l - 4, alpha * 0.09);
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, glowR, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = hsla(this.color.h + 2, Math.max(20, this.color.s - 12), Math.min(96, this.color.l + 8), alpha * 0.88);
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.baseSize * (0.85 + 0.25 * twinkle), 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // Direct, silky-smooth morph between words (no harsh explosion burst)
+                prepareWordMorph() {
+                    this.morphStart = { x: this.x, y: this.y };
+                    const tx = this.textTarget.x;
+                    const ty = this.textTarget.y;
+                    const dx = tx - this.x;
+                    const dy = ty - this.y;
+                    const dist = Math.hypot(dx, dy) || 1;
+                    const perpX = (-dy / dist) * this.swirlDir;
+                    const perpY = (dx / dist) * this.swirlDir;
+                    const gentleArc = Math.min(dist * 0.18, 42) * this.swirlRadius;
+
+                    this.morphCtrl1 = {
+                        x: this.x + dx * 0.33 + perpX * gentleArc,
+                        y: this.y + dy * 0.33 + perpY * gentleArc
+                    };
+                    this.morphCtrl2 = {
+                        x: this.x + dx * 0.67 + perpX * (gentleArc * 0.35),
+                        y: this.y + dy * 0.67 + perpY * (gentleArc * 0.35)
+                    };
+
+                    const normX = clamp(tx / Math.max(1, width), 0, 1);
+                    this.morphDelay = normX * 0.35 + rand(0, 0.22);
+                    this.morphDuration = rand(1.9, 2.4);
+                }
+            }
+
+            function generateHeartTargets(count) {
+                const points = [];
+                const cx = width * 0.5;
+                const cy = height * 0.46;
+                const scale = Math.min(width, height) * 0.0215;
+
+                for (let i = 0; i < count; i++) {
+                    const t = (i / count) * Math.PI * 2 + rand(-0.012, 0.012);
+                    const sinT = Math.sin(t);
+                    const rawX = 16 * sinT * sinT * sinT;
+                    const rawY = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+                    const jitter = rand(-4.5, 4.5);
+                    const len = Math.hypot(rawX, rawY) || 1;
+                    points.push({
+                        x: cx + rawX * scale + (rawX / len) * jitter,
+                        y: cy + rawY * scale + (rawY / len) * jitter
+                    });
+                }
+
+                for (let i = points.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [points[i], points[j]] = [points[j], points[i]];
+                }
+                return points;
+            }
+
+            function generateTextTargets(text, targetCount) {
+                const off = document.createElement("canvas");
+                off.width = Math.max(320, Math.floor(width));
+                off.height = Math.max(200, Math.floor(height));
+                const octx = off.getContext("2d");
+
+                octx.clearRect(0, 0, off.width, off.height);
+                octx.fillStyle = "#ffffff";
+                octx.textAlign = "center";
+                octx.textBaseline = "middle";
+
+                const isLong = text.length > 14;
+                const isMedium = text.length > 10;
+                const maxWidth = off.width * 0.86;
+                let fontSize = isLong
+                    ? Math.min(off.width * 0.068, off.height * 0.125, 76)
+                    : isMedium
+                        ? Math.min(off.width * 0.088, off.height * 0.15, 108)
+                        : Math.min(off.width * 0.125, off.height * 0.19, 148);
+                if (off.width < 520) {
+                    fontSize = isLong ? off.width * 0.068 : isMedium ? off.width * 0.092 : off.width * 0.135;
+                }
+                octx.font = `600 ${Math.floor(fontSize)}px Georgia, "Times New Roman", serif`;
+                const measured = octx.measureText(text).width;
+                if (measured > maxWidth && measured > 0) {
+                    fontSize *= maxWidth / measured;
+                    octx.font = `600 ${Math.floor(fontSize)}px Georgia, "Times New Roman", serif`;
+                }
+                octx.fillText(text, off.width * 0.5, off.height * 0.46);
+
+                const imgData = octx.getImageData(0, 0, off.width, off.height).data;
+                const candidates = [];
+                const step = Math.max(2, Math.floor(Math.min(off.width, off.height) / 185));
+
+                for (let y = 0; y < off.height; y += step) {
+                    for (let x = 0; x < off.width; x += step) {
+                        if (imgData[(y * off.width + x) * 4 + 3] > 180) {
+                            candidates.push({
+                                x: x + rand(-step * 0.12, step * 0.12),
+                                y: y + rand(-step * 0.12, step * 0.12)
+                            });
+                        }
+                    }
+                }
+
+                if (candidates.length === 0) return generateHeartTargets(targetCount);
+
+                for (let i = candidates.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
+                }
+
+                const result = [];
+                for (let i = 0; i < targetCount; i++) {
+                    const p = candidates[i % candidates.length];
+                    result.push({ x: p.x + rand(-0.25, 0.25), y: p.y + rand(-0.25, 0.25) });
+                }
+                return result;
+            }
+
+            // =========================================================================
+            // Act Transitions & Sequence Controllers
+            // =========================================================================
+            function buildOpeningLaunchQueue() {
+                const w = width;
+                const h = height;
+                return [
+                    { t: 0.25, sx: w * 0.26, tx: w * 0.28, ty: h * 0.30, scale: 1.02, style: "chrysanthemum" },
+                    { t: 0.65, sx: w * 0.74, tx: w * 0.72, ty: h * 0.28, scale: 1.05, style: "willow" },
+                    { t: 1.35, sx: w * 0.50, tx: w * 0.50, ty: h * 0.23, scale: 1.24, style: "willow" },
+                    { t: 2.25, sx: w * 0.18, tx: w * 0.22, ty: h * 0.36, scale: 0.92, style: "brocade" },
+                    { t: 2.40, sx: w * 0.82, tx: w * 0.78, ty: h * 0.34, scale: 0.94, style: "brocade" },
+                    { t: 3.30, sx: w * 0.38, tx: w * 0.40, ty: h * 0.26, scale: 1.12, style: "willow" },
+                    { t: 3.65, sx: w * 0.62, tx: w * 0.60, ty: h * 0.28, scale: 1.10, style: "chrysanthemum" },
+                    { t: 4.55, sx: w * 0.28, tx: w * 0.30, ty: h * 0.30, scale: 1.00, style: "willow" },
+                    { t: 4.65, sx: w * 0.50, tx: w * 0.50, ty: h * 0.22, scale: 1.30, style: "willow" },
+                    { t: 4.75, sx: w * 0.72, tx: w * 0.70, ty: h * 0.30, scale: 1.00, style: "willow" }
+                ];
+            }
+
+            function initMorphParticles() {
+                const count = width < 640 ? 680 : 1050;
+                const heartTargets = generateHeartTargets(count);
+                textTargetsList = TEXT_SEQUENCE.map(item => generateTextTargets(item.text, count));
+                textSeqIndex = 0;
+
+                morphParticles = [];
+                for (let i = 0; i < count; i++) {
+                    morphParticles.push(new MorphParticle(heartTargets[i], textTargetsList[0][i]));
+                }
+            }
+
+            function launchBackgroundFirework() {
+                const side = Math.random() < 0.5 ? rand(0.10, 0.28) : rand(0.72, 0.90);
+                const sx = width * side;
+                const tx = width * clamp(side + rand(-0.06, 0.06), 0.08, 0.92);
+                const ty = height * rand(0.16, 0.36);
+                const styles = ["willow", "chrysanthemum", "brocade"];
+                rockets.push(new Rocket(sx, tx, ty, {
+                    scale: rand(0.70, 0.95),
+                    style: styles[randInt(0, styles.length - 1)],
+                    isBackground: true,
+                    duration: rand(1.0, 1.45)
+                }));
+            }
+
+            function startAct1Intro() {
+                appAct = 1;
+                actTime = 0;
+                rockets = [];
+                sparks = [];
+                flashes = [];
+                floatingLoveBursts = [];
+                initStars();
+                initDustMotes();
+                shootingStars = [];
+                nextShootingStar = 2.8;
+
+                introOverlay.classList.remove("hidden");
+                interactiveOverlay.classList.remove("visible");
+                skipBtn.classList.remove("visible");
+                bouquetCaption.classList.remove("visible");
+                treeClickHint.classList.remove("visible");
+                couponOverlay.classList.remove("visible");
+                preFireworksOverlay.classList.remove("visible");
+                replayBtn.classList.remove("visible");
+
+                keepsakeBtns.forEach(btn => {
+                    btn.classList.remove("opened");
+                    const status = btn.querySelector(".keepsake-status");
+                    if (status) status.textContent = "Tap to open";
+                });
+                noteDisplay.innerHTML = "&ldquo;Tap a heart above to unlock a little note written just for you.&rdquo;";
+            }
+
+            function startAct2Interactive() {
+                appAct = 2;
+                actTime = 0;
+                introOverlay.classList.add("hidden");
+                interactiveOverlay.classList.add("visible");
+            }
+
+            function startAct3Tree() {
+                appAct = 3;
+                actTime = 0;
+                interactiveOverlay.classList.remove("visible");
+                skipBtn.classList.add("visible");
+                bouquetCaption.classList.add("visible");
+                treeClickHint.classList.add("visible");
+                initTree();
+            }
+
+            function startAct4PreFireworks() {
+                appAct = 4;
+                actTime = 0;
+                skipBtn.classList.remove("visible");
+                bouquetCaption.classList.remove("visible");
+                treeClickHint.classList.remove("visible");
+                couponOverlay.classList.remove("visible");
+                preFireworksOverlay.classList.add("visible");
+            }
+
+            function startAct5Fireworks() {
+                appAct = 5;
+                actTime = 0;
+                stage = 0;
+                stageTime = 0;
+                textSeqIndex = 0;
+                burstTriggered = false;
+                bgFireworkTimer = 0.8;
+                rockets = [];
+                sparks = [];
+                flashes = [];
+
+                preFireworksOverlay.classList.remove("visible");
+                skipBtn.classList.remove("visible");
+                bouquetCaption.classList.remove("visible");
+                treeClickHint.classList.remove("visible");
+                replayBtn.classList.add("visible");
+
+                launchQueue = buildOpeningLaunchQueue();
+                initMorphParticles();
+            }
+
+            // =========================================================================
+            // Main Animation Loop
+            // =========================================================================
+            function animate(now) {
+                requestAnimationFrame(animate);
+                const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTime) / 1000));
+                lastFrameTime = now;
+
+                totalTime += dt;
+                actTime += dt;
+
+                // Dreamy motion-blur fade for glowing particles
+                const fadeAlpha = appAct === 5 && stage === 0 ? 0.16 : 0.22;
+                drawBackground(totalTime, fadeAlpha);
+
+                ctx.globalCompositeOperation = "lighter";
+                updateAndDrawShootingStars(dt);
+
+                if (appAct <= 2 || appAct === 4) {
+                    updateAndDrawDustMotes(dt, totalTime, 0.9);
+                } else if (appAct === 3) {
+                    updateAndDrawDustMotes(dt, totalTime, 0.75);
+                    updateAndDrawTree(dt, totalTime, actTime);
+                } else if (appAct === 5) {
+                    stageTime += dt;
+
+                    if (stage === 0) {
+                        while (launchQueue.length > 0 && actTime >= launchQueue[0].t) {
+                            const l = launchQueue.shift();
+                            rockets.push(new Rocket(l.sx, l.tx, l.ty, {
+                                scale: l.scale,
+                                style: l.style
+                            }));
+                        }
+                        if (stageTime >= 6.8) {
+                            stage = 1;
+                            stageTime = 0;
+                            for (let i = 0; i < morphParticles.length; i++) {
+                                if (sparks.length > 0) {
+                                    const s = sparks[i % sparks.length];
+                                    morphParticles[i].x = s.x + rand(-18, 18);
+                                    morphParticles[i].y = s.y + rand(-18, 18);
+                                    morphParticles[i].vx = s.vx * 0.25;
+                                    morphParticles[i].vy = s.vy * 0.25;
+                                }
+                            }
+                        }
+                    } else if (stage === 1) {
+                        const fadeIn = clamp(stageTime / 0.8, 0, 1);
+                        const pulse = getHeartbeatScale(totalTime);
+                        drawAmbientAura(width * 0.5, height * 0.46, Math.min(width, height) * 0.42, fadeIn * 0.9, true);
+                        updateAndDrawDustMotes(dt, totalTime, fadeIn * 0.9);
+
+                        for (let i = 0; i < morphParticles.length; i++) {
+                            morphParticles[i].updateGatherHeart(dt, stageTime, totalTime);
+                            morphParticles[i].draw(totalTime, fadeIn * (0.94 + (pulse - 1) * 2.2));
+                        }
+
+                        if (stageTime >= 5.5) {
+                            stage = 2;
+                            stageTime = 0;
+                            textSeqIndex = 0;
+                            burstTriggered = false;
+                        }
+                    } else if (stage === 2) {
+                        if (!burstTriggered) {
+                            const cx = width * 0.5;
+                            const cy = height * 0.46;
+                            for (let i = 0; i < morphParticles.length; i++) {
+                                morphParticles[i].textTarget = textTargetsList[textSeqIndex][i];
+                                if (textSeqIndex === 0) {
+                                    morphParticles[i].burstOutward(cx, cy);
+                                } else {
+                                    morphParticles[i].prepareWordMorph();
+                                }
+                            }
+                            burstTriggered = true;
+                        }
+
+                        drawAmbientAura(width * 0.5, height * 0.47, Math.min(width, height) * 0.48, 0.72, true);
+                        updateAndDrawDustMotes(dt, totalTime, 0.85);
+
+                        for (let i = 0; i < morphParticles.length; i++) {
+                            morphParticles[i].updateSwirlToText(dt, stageTime, totalTime);
+                            morphParticles[i].draw(totalTime, 1.0);
+                        }
+
+                        const transitionDuration = textSeqIndex === 0 ? 3.85 : 3.25;
+                        if (stageTime >= transitionDuration) {
+                            stage = 3;
+                            stageTime = 0;
+                            bgFireworkTimer = 0.6;
+                        }
+                    } else if (stage === 3) {
+                        drawAmbientAura(width * 0.5, height * 0.48, Math.min(width, height) * 0.52, 0.95, false);
+                        updateAndDrawDustMotes(dt, totalTime, 1.0);
+
+                        bgFireworkTimer -= dt;
+                        if (bgFireworkTimer <= 0) {
+                            launchBackgroundFirework();
+                            bgFireworkTimer = rand(1.9, 3.2);
+                        }
+
+                        for (let i = 0; i < morphParticles.length; i++) {
+                            morphParticles[i].updateHoldText(dt, totalTime);
+                            morphParticles[i].draw(totalTime, 1.0);
+                        }
+
+                        const currentHold = TEXT_SEQUENCE[textSeqIndex].hold;
+                        if (textSeqIndex < TEXT_SEQUENCE.length - 1 && stageTime >= currentHold) {
+                            textSeqIndex++;
+                            stage = 2;
+                            stageTime = 0;
+                            burstTriggered = false;
+                        }
+                    }
+                }
+
+                // Render active flashes, rockets, and sparks
+                for (let i = flashes.length - 1; i >= 0; i--) {
+                    flashes[i].update(dt);
+                    flashes[i].draw();
+                    if (flashes[i].dead) flashes.splice(i, 1);
+                }
+
+                for (let i = rockets.length - 1; i >= 0; i--) {
+                    rockets[i].update(dt);
+                    if (rockets[i].exploded) {
+                        rockets.splice(i, 1);
+                    } else {
+                        rockets[i].draw();
+                    }
+                }
+
+                for (let i = sparks.length - 1; i >= 0; i--) {
+                    sparks[i].update(dt);
+                    if (sparks[i].dead) {
+                        sparks.splice(i, 1);
+                    } else {
+                        sparks[i].draw();
+                    }
+                }
+
+                updateAndDrawLoveBursts(dt);
+
+                if (appAct === 5) {
+                    drawCoupleSilhouette();
+                }
+            }
+
+            // =========================================================================
+            // Event Listeners
+            // =========================================================================
+            openSurpriseBtn.addEventListener("click", () => startAct2Interactive());
+            growTreeBtn.addEventListener("click", () => startAct3Tree());
+            skipBtn.addEventListener("click", () => startAct4PreFireworks());
+            startFireworksBtn.addEventListener("click", () => startAct5Fireworks());
+            replayBtn.addEventListener("click", () => startAct1Intro());
+            couponClose.addEventListener("click", (e) => {
+                e.stopPropagation();
+                couponOverlay.classList.remove("visible");
+            });
+            couponOverlay.addEventListener("click", (e) => {
+                if (e.target === couponOverlay) couponOverlay.classList.remove("visible");
+            });
+
+            keepsakeBtns.forEach(btn => {
+                btn.addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    btn.classList.add("opened");
+                    const status = btn.querySelector(".keepsake-status");
+                    if (status) status.textContent = "Opened ♥";
+                    noteDisplay.innerHTML = `&ldquo;${btn.dataset.note}&rdquo;`;
+                    const rect = btn.getBoundingClientRect();
+                    spawnLoveBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, "For Anna ♥");
+                });
+            });
+
+            wishChips.forEach(chip => {
+                chip.addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    wishChips.forEach(c => c.classList.remove("active"));
+                    chip.classList.add("active");
+                    const rect = chip.getBoundingClientRect();
+                    spawnLoveBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, chip.dataset.wish || "Make a wish ♥");
+                });
+            });
+
+            window.addEventListener("click", (e) => {
+                if (e.target.closest("button")) return;
+                if (appAct === 2 || appAct === 4) {
+                    spawnLoveBurst(e.clientX, e.clientY, "I love you");
+                } else if (appAct === 3) {
+                    const clickedButterfly = [...treeButterflies].reverse().find(b =>
+                        Math.hypot(e.clientX - b.screenX, e.clientY - b.screenY) < 30
+                    );
+                    if (clickedButterfly) {
+                        activeCouponIndex = clickedButterfly.couponIndex;
+                        const coupon = butterflyCoupons[activeCouponIndex];
+                        couponTitle.textContent = coupon.title;
+                        couponDescription.textContent = coupon.description;
+                        couponOverlay.classList.add("visible");
+                        clickedButterfly.claimed = true;
+                        spawnLoveBurst(clickedButterfly.screenX, clickedButterfly.screenY, "A little gift for Anna ♥");
+                    } else {
+                        const treeMessages = ["I love you", "我爱你", "Anna ♥", "Yours only"];
+                        const message = treeMessages[randInt(0, treeMessages.length - 1)];
+                        spawnLoveBurst(e.clientX, e.clientY, message);
+                    }
+                }
+            });
+
+            // =========================================================================
+            // Firework Rocket, Spark, Flash & Explosion Helpers
+            // =========================================================================
+            class Rocket {
+                constructor(startX, targetX, targetY, opts = {}) {
+                    this.x = startX;
+                    this.y = height + 10;
+                    this.targetX = targetX;
+                    this.targetY = targetY;
+
+                    const travelY = this.y - targetY;
+                    const duration = opts.duration || rand(0.95, 1.35);
+                    this.gravity = 190;
+                    this.vx = (targetX - startX) / duration;
+                    this.vy = -(travelY + 0.5 * this.gravity * duration * duration) / duration;
+                    this.age = 0;
+                    this.maxAge = duration;
+
+                    this.wobbleFreq = rand(8, 14);
+                    this.wobbleAmp = rand(14, 28);
+                    this.wobblePhase = Math.random() * Math.PI * 2;
+
+                    this.trail = [];
+                    this.scale = opts.scale || 1.0;
+                    this.style = opts.style || "willow";
+                    this.isBackground = !!opts.isBackground;
+                    this.exploded = false;
+                }
+
+                update(dt) {
+                    this.age += dt;
+                    this.trail.push({ x: this.x, y: this.y });
+                    if (this.trail.length > 16) this.trail.shift();
+
+                    const wobble = Math.sin(this.age * this.wobbleFreq + this.wobblePhase) * this.wobbleAmp * dt;
+                    this.x += this.vx * dt + wobble;
+                    this.y += this.vy * dt;
+                    this.vy += this.gravity * dt;
+
+                    if (Math.random() < 0.75) {
+                        sparks.push(new Spark(
+                            this.x + rand(-1.5, 1.5),
+                            this.y + rand(0, 4),
+                            rand(-20, 20),
+                            rand(25, 65),
+                            pickGoldColor(0.25),
+                            {
+                                size: this.isBackground ? 1.0 : rand(1.0, 1.8),
+                                life: rand(0.22, 0.45),
+                                gravity: 90,
+                                drag: 0.94,
+                                trailLen: 4,
+                                isBackground: this.isBackground
+                            }
+                        ));
+                    }
+
+                    if (this.age >= this.maxAge || this.vy >= 25) {
+                        this.exploded = true;
+                        explodeFirework(this.x, this.y, this.scale, this.style, this.isBackground);
+                    }
+                }
+
+                draw() {
+                    if (this.trail.length > 1) {
+                        ctx.beginPath();
+                        ctx.moveTo(this.trail[0].x, this.trail[0].y);
+                        for (let i = 1; i < this.trail.length; i++) {
+                            ctx.lineTo(this.trail[i].x, this.trail[i].y);
+                        }
+                        ctx.strokeStyle = this.isBackground
+                            ? "rgba(255, 215, 120, 0.35)"
+                            : "rgba(255, 224, 135, 0.48)";
+                        ctx.lineWidth = this.isBackground ? 1.2 : 2.1;
+                        ctx.lineCap = "round";
+                        ctx.stroke();
+                    }
+
+                    const glowR = this.isBackground ? 3 : 5;
+                    const g = ctx.createRadialGradient(this.x, this.y, 0, this.x, this.y, glowR);
+                    g.addColorStop(0, "rgba(255, 250, 225, 0.95)");
+                    g.addColorStop(0.4, "rgba(255, 205, 85, 0.55)");
+                    g.addColorStop(1, "rgba(255, 165, 30, 0)");
+                    ctx.fillStyle = g;
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, glowR, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+
+            class Spark {
+                constructor(x, y, vx, vy, color, opts = {}) {
+                    this.x = x;
+                    this.y = y;
+                    this.vx = vx;
+                    this.vy = vy;
+                    this.color = color;
+
+                    this.age = 0;
+                    this.maxLife = opts.life || rand(1.3, 2.5);
+                    this.size = opts.size || rand(1.2, 2.4);
+                    this.gravity = opts.gravity !== undefined ? opts.gravity : 78;
+                    this.drag = opts.drag !== undefined ? opts.drag : 0.972;
+                    this.depth = opts.depth || rand(0.65, 1.15);
+                    this.isBackground = !!opts.isBackground;
+                    this.maxTrail = opts.trailLen || 9;
+                    this.trail = [{ x, y }];
+                    this.twinklePhase = Math.random() * Math.PI * 2;
+                    this.twinkleSpeed = rand(18, 34);
+                    this.hasGlitter = Math.random() < (opts.glitterChance || 0.38);
+                    this.dead = false;
+                }
+
+                update(dt) {
+                    this.age += dt;
+                    if (this.age >= this.maxLife) {
+                        this.dead = true;
+                        return;
+                    }
+
+                    this.trail.push({ x: this.x, y: this.y });
+                    if (this.trail.length > this.maxTrail) this.trail.shift();
+
+                    const dragFactor = Math.pow(this.drag, dt * 60);
+                    this.vx *= dragFactor;
+                    this.vy *= dragFactor;
+                    this.vy += this.gravity * dt;
+
+                    this.x += this.vx * dt;
+                    this.y += this.vy * dt;
+                }
+
+                draw() {
+                    const progress = this.age / this.maxLife;
+                    let alpha = Math.pow(1 - progress, 1.45);
+                    if (this.isBackground) alpha *= 0.48;
+
+                    if (this.hasGlitter && progress > 0.35) {
+                        const flicker = Math.sin(this.age * this.twinkleSpeed + this.twinklePhase);
+                        if (flicker < -0.25) alpha *= 0.25;
+                        else if (flicker > 0.6) alpha = Math.min(1, alpha * 1.4);
+                    }
+
+                    if (alpha <= 0.01) return;
+
+                    if (this.trail.length > 1) {
+                        const tail = this.trail[0];
+                        const grad = ctx.createLinearGradient(tail.x, tail.y, this.x, this.y);
+                        grad.addColorStop(0, hsla(this.color.h - 6, this.color.s, this.color.l - 12, 0));
+                        grad.addColorStop(0.65, hsla(this.color.h, this.color.s, this.color.l, alpha * 0.45));
+                        grad.addColorStop(1, hsla(this.color.h + 4, this.color.s, Math.min(98, this.color.l + 14), alpha * 0.92));
+
+                        ctx.beginPath();
+                        ctx.moveTo(tail.x, tail.y);
+                        for (let i = 1; i < this.trail.length; i++) {
+                            ctx.lineTo(this.trail[i].x, this.trail[i].y);
+                        }
+                        ctx.lineTo(this.x, this.y);
+                        ctx.strokeStyle = grad;
+                        ctx.lineWidth = Math.max(0.6, this.size * 0.75 * this.depth);
+                        ctx.lineCap = "round";
+                        ctx.stroke();
+                    }
+
+                    const r = this.size * this.depth;
+                    ctx.fillStyle = hsla(this.color.h + 4, Math.max(25, this.color.s - 18), Math.min(99, this.color.l + 18), alpha);
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, r, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+
+            class Flash {
+                constructor(x, y, radius, alpha) {
+                    this.x = x;
+                    this.y = y;
+                    this.radius = radius;
+                    this.alpha = alpha;
+                    this.age = 0;
+                    this.maxLife = 0.38;
+                    this.dead = false;
+                }
+                update(dt) {
+                    this.age += dt;
+                    if (this.age >= this.maxLife) this.dead = true;
+                }
+                draw() {
+                    const p = this.age / this.maxLife;
+                    const a = this.alpha * Math.pow(1 - p, 2);
+                    const r = this.radius * (0.65 + p * 0.8);
+                    const g = ctx.createRadialGradient(this.x, this.y, 0, this.x, this.y, r);
+                    g.addColorStop(0, `rgba(255, 245, 200, ${a})`);
+                    g.addColorStop(0.35, `rgba(255, 198, 72, ${a * 0.55})`);
+                    g.addColorStop(1, "rgba(255, 150, 20, 0)");
+                    ctx.fillStyle = g;
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, r, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+
+            function explodeFirework(x, y, scale = 1.0, style = "willow", isBackground = false) {
+                const baseSpeed = Math.min(width, height) * (isBackground ? 0.16 : 0.24) * scale;
+                const count = isBackground ? randInt(55, 85) : randInt(145, 205);
+
+                flashes.push(new Flash(x, y, baseSpeed * 0.72, isBackground ? 0.16 : 0.34));
+
+                for (let i = 0; i < count; i++) {
+                    const u = Math.random();
+                    const v = Math.random();
+                    const theta = u * 2.0 * Math.PI;
+                    const phi = Math.acos(2.0 * v - 1.0);
+
+                    const sinPhi = Math.sin(phi);
+                    const dirX = sinPhi * Math.cos(theta);
+                    const dirY = sinPhi * Math.sin(theta);
+                    const dirZ = Math.cos(phi);
+
+                    const depth = 0.65 + (dirZ + 1) * 0.28;
+
+                    let speedMult;
+                    if (style === "willow") {
+                        speedMult = rand(0.72, 1.08) * (0.78 + 0.22 * Math.sin(phi));
+                    } else if (style === "brocade") {
+                        const ring = i % 3 === 0 ? 0.52 : i % 3 === 1 ? 0.85 : 1.12;
+                        speedMult = ring * rand(0.92, 1.06);
+                    } else {
+                        speedMult = rand(0.42, 1.12);
+                    }
+
+                    const speed = baseSpeed * speedMult;
+                    const vx = dirX * speed;
+                    const vy = dirY * speed;
+
+                    const isCoreWhite = Math.random() < (style === "chrysanthemum" ? 0.22 : 0.14);
+                    const color = pickGoldColor(isCoreWhite ? 0.9 : 0.1);
+
+                    sparks.push(new Spark(x, y, vx, vy, color, {
+                        size: isBackground ? rand(1.0, 1.55) : rand(1.25, 2.35),
+                        life: style === "willow" ? rand(1.85, 2.95) : rand(1.35, 2.35),
+                        gravity: style === "willow" ? rand(82, 108) : rand(62, 86),
+                        drag: style === "willow" ? rand(0.962, 0.974) : rand(0.968, 0.980),
+                        trailLen: style === "willow" ? 13 : 9,
+                        depth,
+                        glitterChance: style === "brocade" ? 0.65 : 0.42,
+                        isBackground
+                    }));
+                }
+
+                const coreCount = isBackground ? 16 : 36;
+                for (let i = 0; i < coreCount; i++) {
+                    const angle = Math.random() * Math.PI * 2;
+                    const spd = baseSpeed * rand(0.08, 0.34);
+                    sparks.push(new Spark(
+                        x, y,
+                        Math.cos(angle) * spd,
+                        Math.sin(angle) * spd,
+                        { h: rand(44, 52), s: rand(30, 65), l: rand(90, 98) },
+                        {
+                            size: rand(1.0, 1.7),
+                            life: rand(0.55, 1.05),
+                            gravity: 55,
+                            drag: 0.94,
+                            trailLen: 5,
+                            isBackground
+                        }
+                    ));
+                }
+            }
+
+            // Initialize & Start
+            resize();
+            ctx.fillStyle = "#03040d";
+            ctx.fillRect(0, 0, width, height);
+            startAct1Intro();
+            requestAnimationFrame(animate);
+        })();
+    </script>
+</body>
+</html>
